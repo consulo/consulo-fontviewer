@@ -16,6 +16,9 @@
 
 package consulo.fontviewer.impl.editor;
 
+import org.jspecify.annotations.Nullable;
+import consulo.util.concurrent.coroutine.Coroutine;
+import consulo.fileEditor.FileEditorRequest;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.application.dumb.DumbAware;
 import consulo.fileEditor.FileEditor;
@@ -27,20 +30,20 @@ import consulo.ui.annotation.RequiredUIAccess;
 import consulo.virtualFileSystem.VirtualFile;
 
 @ExtensionImpl
-public class FontEditorProvider implements FileEditorProvider, DumbAware {
+public class FontEditorProvider implements FileEditorProvider<FileEditorRequest<VirtualFile>>, DumbAware {
     private static final String ID = "fontseditor";
 
     private static final String LOREM_TEXT = new LoremGenerator().generate(50, true);
 
     @Override
-    public boolean accept(Project project, VirtualFile file) {
-        return file.getFileType() == FontFileType.INSTANCE;
+    public Coroutine<FileEditorRequest<VirtualFile>, @Nullable FileEditorRequest<VirtualFile>> acceptAsync() {
+        return FileEditorProvider.acceptIf(request -> request.file().getFileType() == FontFileType.INSTANCE ? request : null);
     }
 
     @RequiredUIAccess
     @Override
-    public FileEditor createEditor(Project project, VirtualFile file) {
-        return new FontEditor(project, file, LOREM_TEXT);
+    public FileEditor create(FileEditorRequest<VirtualFile> request) {
+        return new FontEditor(request.project(), request.file(), LOREM_TEXT);
     }
 
     @Override
